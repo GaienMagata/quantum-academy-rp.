@@ -1,26 +1,41 @@
 # Quantum Academy RP
 
-A dark-fantasy RPG encyclopedia for the Quantum Academy RP world.
+A dark-fantasy public encyclopedia with authenticated, selected-member editing.
 
-## Preview
-The site is a static HTML page and can be previewed locally by opening `index.html`.
+## Current implementation
+- Responsive dark fantasy homepage and archive navigation.
+- Sections for characters, RPG profiles, artwork, world atlas, families, equipment, and stories.
+- Search across archive entries.
+- Supabase email/password sign-in.
+- Editor/owner-only create, update, delete, and artwork uploads.
+- Six-stat RPG chart display and editor fields.
+- Public read access; editing requires an approved Supabase profile role.
 
-## Publish with GitHub Pages
-1. Open this repository's **Settings → Pages**.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Select branch `main` and folder `/(root)`, then save.
-4. Wait for GitHub Pages to finish deploying. The URL will be shown in the Pages settings.
+## Publish the public site
+In GitHub, open **Settings → Pages**. Select **Deploy from a branch**, branch `main`, folder `/(root)`, and save. The repository must remain public for free GitHub Pages hosting.
 
-## Editing access
-The website can be viewed publicly. To let selected people edit the source:
-1. Open **Settings → Collaborators** (or **Collaborators and teams**).
-2. Invite each person's GitHub username or email.
-3. Give only trusted editors **Write** access. Do not give Admin unless they should manage repository settings and access.
+## Connect Supabase (required for in-site editing)
+1. Create a free project at https://supabase.com/.
+2. In Supabase **SQL Editor**, run the full contents of `supabase-schema.sql`.
+3. In **Project Settings → API**, copy the Project URL and anon/public key.
+4. Put those values into `config.js` as `supabaseUrl` and `supabaseAnonKey`. The anon key is intended for browser use; NEVER use the service_role key.
+5. In Supabase **Authentication → Providers / Sign In**, enable Email. Disable public sign-ups.
+6. Invite your own email in **Authentication → Users → Invite user**. Accept the invitation and sign in to the site once.
+7. In SQL Editor, promote your account to owner:
+```sql
+update public.profiles set role = 'owner' where id = (select id from auth.users where email = 'YOUR_EMAIL');
+```
+8. Invite selected members from **Authentication → Users → Invite user**. After each member has signed in once, grant editing:
+```sql
+update public.profiles set role = 'editor' where id = (select id from auth.users where email = 'MEMBER_EMAIL');
+```
+All other accounts default to `viewer`. Keep public sign-ups disabled.
 
-Editors can change the website files or propose changes through pull requests. Visitors who are not collaborators can view the published site but cannot edit the repository.
+## Editing model
+- Anyone can browse public archive entries and artwork.
+- Only accounts with `owner` or `editor` role can create, update, delete entries or upload artwork.
+- Role changes are performed by the owner in Supabase SQL Editor. The client cannot promote its own role.
+- GitHub repository collaborators can also edit source code. Give Write access only to trusted maintainers.
 
-## Important
-This first version is a static public site. It does not yet have in-site user accounts, an admin dashboard, or a private content area. Anything committed to this public repository and anything shown on the published site is public.
-
-## Current starter content
-The initial character list includes Gaien, Serafina, Verdant, Kyra, Senri, Rori, and Leo. Character facts and galleries will be expanded as canon details and approved artwork are added.
+## Important scope and next development
+This is the first functional application scaffold, not the finished encyclopedia. It provides generic editable entries for each archive section, starter characters, six-stat fields, and image uploads. Dedicated visual family-tree rendering, a true interactive geographic map, richer per-character detail fields, multi-panel comic/story tools, audit history, and more advanced media management remain future enhancements.
